@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mel · Diseño Gráfico</title>
+<style>
+  :root { --ink:#1d1d1b; --paper:#f6f5f2; --violet:#3221ce; --magenta:#ff4fa3; --mute:#6b6b66; --lime:#c8f078; --forest:#0f4f3a; --wine:#3a1020; --pink:#ff6f9c; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; height: auto; }
+
+  header.top { display: flex; justify-content: space-between; align-items: center; padding: 20px 6vw; position: sticky; top: 0; background: rgba(246,245,242,.92); backdrop-filter: blur(8px); z-index: 5; border-bottom: 1px solid #e3e1dc; }
+  header.top .logo { font-weight: 800; letter-spacing: -0.02em; text-decoration: none; font-size: 18px; }
+  header.top nav a { margin-left: 26px; text-decoration: none; font-size: 14px; color: var(--mute); }
+  header.top nav a:hover { color: var(--ink); }
+
+  .hero { padding: 8vw 6vw 5vw; display: grid; grid-template-columns: 1.3fr 1fr; gap: 4vw; align-items: end; }
+  .hero h1 { font-size: clamp(60px, 10vw, 168px); line-height: .88; letter-spacing: -0.045em; font-weight: 800; }
+  .hero h1 span { color: var(--violet); }
+  .hero p.lead { font-size: 19px; max-width: 36ch; color: #3b3b38; }
+  .tags { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { border: 1px solid var(--ink); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+
+  .avail { background: var(--ink); color: #d9d7d0; padding: 22px 6vw; display: flex; flex-wrap: wrap; gap: 14px 40px; font-size: 15px; }
+  .avail strong { color: #fff; font-weight: 600; }
+
+  .index { padding: 5vw 6vw 2vw; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .16em; color: var(--mute); margin-bottom: 24px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .card { text-decoration: none; display: block; overflow: hidden; border-radius: 20px; background: #fff; transition: transform .35s ease; }
+  .card:hover { transform: translateY(-4px); }
+  .card .thumb { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card .thumb img { max-height: 100%; max-width: 100%; object-fit: contain; }
+  .card .meta { padding: 16px 22px 22px; }
+  .card h3 { font-size: 24px; letter-spacing: -0.02em; }
+  .card p { font-size: 14px; color: var(--mute); }
+  .card.wide { grid-column: span 2; }
+  .card.wide .thumb { aspect-ratio: 21 / 9; }
+  .card.lime .thumb { background: var(--lime); }
+  .card.wine .thumb { background: var(--wine); }
+  .card.wine .meta h3 { color: var(--ink); }
+
+  article.project { padding: 8vw 6vw; }
+  article.project header { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4vw; align-items: end; margin-bottom: 4vw; }
+  article.project h2 { font-size: clamp(52px, 7vw, 120px); letter-spacing: -0.04em; line-height: .9; font-weight: 800; }
+  .facts { font-size: 15px; display: grid; grid-template-columns: auto 1fr; gap: 8px 22px; }
+  .facts b { color: var(--mute); font-weight: 500; }
+  .desc { font-size: 19px; max-width: 62ch; margin-bottom: 4vw; }
+  .sub { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; margin: 56px 0 18px; opacity: .7; }
+
+  /* Carrusel: alto fijo, ancho automático, sin recortes */
+  .car { position: relative; }
+  .track { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
+  .track::-webkit-scrollbar { display: none; }
+  .slide { flex: 0 0 auto; scroll-snap-align: start; height: 540px; background: #fff; border-radius: 18px; padding: 18px; display: flex; align-items: center; justify-content: center; }
+  .slide img { height: 100%; width: auto; max-width: none; object-fit: contain; border-radius: 10px; }
+  .slide.phone { height: 540px; }
+  .slide.tall img { height: 100%; }
+  .slide.light { background: #fff; }
+  .slide.dark { background: #161614; }
+  .car-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; gap: 16px; }
+  .car-nav .count { font-size: 13px; opacity: .7; }
+  .car-nav button { border: 1px solid currentColor; background: transparent; color: inherit; width: 44px; height: 44px; border-radius: 50%; font-size: 20px; cursor: pointer; }
+  .car-nav button:hover { background: currentColor; }
+  .car-nav button:hover span { color: #000; }
+  .car-nav button span { display: block; line-height: 1; }
+
+  /* Galería fija (sin recorte) */
+  .row { display: grid; gap: 22px; align-items: start; }
+  .row.two { grid-template-columns: 1fr 1fr; }
+  .row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .row figure { background: #fff; border-radius: 18px; padding: 18px; }
+  .row figure img { width: 100%; height: auto; border-radius: 10px; }
+  .row figcaption { font-size: 13px; opacity: .7; margin-top: 10px; }
+
+  /* Secciones de color */
+  .sec-ritmo { background: #fff; }
+  .sec-aflora { background: var(--lime); color: var(--forest); }
+  .sec-aflora .tag { border-color: var(--forest); }
+  .sec-pura { background: var(--wine); color: #f6f5f2; }
+  .sec-pura .tag { border-color: #f6f5f2; }
+  .sec-pura .facts b, .sec-pura .label { color: #e9c9d3; }
+  .sec-pura .desc { color: #f3e6ea; }
+  .sec-cusp { background: var(--paper); }
+
+  .sec-aflora .facts b, .sec-aflora .label { color: #3f6b58; }
+  .sec-aflora .desc { color: var(--forest); }
+  .sec-aflora .slide { background: #fff; }
+
+  .sec-ritmo .facts b { color: var(--mute); }
+  .sec-cusp .facts b { color: var(--mute); }
+
+  .cusp-link { display: inline-block; margin-top: 18px; font-size: 17px; color: var(--violet); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--violet); padding-bottom: 2px; }
+
+  .about { padding: 8vw 6vw; background: var(--ink); color: #f1efe9; display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; }
+  .about h2 { font-size: clamp(48px, 6vw, 96px); letter-spacing: -0.035em; line-height: .92; font-weight: 800; }
+  .about p { font-size: 18px; color: #d9d7d0; margin-bottom: 16px; max-width: 52ch; }
+  .skills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .skills span { border: 1px solid #55554f; border-radius: 999px; padding: 6px 14px; font-size: 14px; color: #f1efe9; }
+
+  footer.contact { padding: 9vw 6vw; background: var(--violet); color: #fff; }
+  footer.contact h2 { font-size: clamp(56px, 9vw, 150px); letter-spacing: -0.045em; line-height: .9; font-weight: 800; }
+  footer.contact h2 a { color: #fff; text-decoration: none; font-size: .42em; letter-spacing: -0.02em; border-bottom: 3px solid #fff; padding-bottom: 6px; display: inline-block; margin-top: 26px; }
+  footer.contact .small { margin-top: 40px; color: #cfcaff; font-size: 14px; display: flex; gap: 24px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .hero, article.project header, .about { grid-template-columns: 1fr; }
+    .cards, .row.two, .row.three { grid-template-columns: 1fr; }
+    .card.wide { grid-column: auto; }
+    .slide, .slide.phone { height: 420px; }
+    header.top nav a { margin-left: 14px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="#inicio">Mel.</a>
+  <nav>
+    <a href="#ritmo-blanco">Ritmo Blanco</a>
+    <a href="#aflora">Aflora</a>
+    <a href="#pura-energia">Pura Energía</a>
+    <a href="#cuspides">Cúspides</a>
+    <a href="#contacto">Trabajemos juntos</a>
+  </nav>
+</header>
+
+<section class="hero" id="inicio">
+  <h1>Mel<br><span>diseño</span><br>gráfico.</h1>
+  <div>
+    <p class="lead">Estudiante de Diseño Gráfico en FADU, Buenos Aires. Trabajo identidad visual, packaging, UX/UI y comunicación para eventos, con una mirada que combina lo conceptual con la ejecución técnica.</p>
+    <div class="tags">
+      <span class="tag">Identidad visual</span>
+      <span class="tag">Packaging</span>
+      <span class="tag">UX/UI</span>
+      <span class="tag">Editorial</span>
+      <span class="tag">Tipografía</span>
+    </div>
+  </div>
+</section>
+
+<div class="avail">
+  <span><strong>Disponible</strong> para trabajos freelance y prácticas</span>
+  <span><strong>Software:</strong> Illustrator · Photoshop · InDesign · Figma</span>
+  <span><strong>Idiomas:</strong> español · inglés</span>
+</div>
+
+<section class="index">
+  <div class="label">Proyectos seleccionados</div>
+  <div class="cards">
+    <a class="card wide" href="#ritmo-blanco">
+      <div class="thumb" style="background:#f2f0ec"><img src="assets/rb-paneles.jpg" alt="Paneles de exhibición de Ritmo Blanco"></div>
+      <div class="meta"><h3>Ritmo Blanco</h3><p>Identidad y comunicación para un festival musical sustentable · 2026</p></div>
+    </a>
+    <a class="card lime" href="#aflora">
+      <div class="thumb"><img src="assets/aflora-splash.jpg" alt="Splash de Aflora"></div>
+      <div class="meta"><h3>Aflora</h3><p>App oficial del Jardín Botánico · UX/UI · 2026</p></div>
+    </a>
+    <a class="card wine" href="#pura-energia">
+      <div class="thumb" style="background:#f2e6ea"><img src="assets/pe-packaging.jpg" alt="Packaging de Pura Energía"></div>
+      <div class="meta"><h3>Pura Energía</h3><p>Packaging de granola · 2026</p></div>
+    </a>
+  </div>
+</section>
+
+<!-- RITMO BLANCO -->
+<article class="project sec-ritmo" id="ritmo-blanco">
+  <header>
+    <h2>Ritmo<br>Blanco</h2>
+    <div class="facts">
+      <b>Tipo</b><span>Proyecto de facultad</span>
+      <b>Año</b><span>2026</span>
+      <b>Rol</b><span>Identidad, afiche, banner, web y Instagram</span>
+      <b>Tags</b><span>Identidad · Branding · Web · Social media</span>
+    </div>
+  </header>
+  <p class="desc">Festival musical sustentable en el que la música en vivo se escucha por auriculares, con señales compartidas para no contaminar sonoramente el parque. Tres sectores de géneros musicales, actividades sustentables y un sector de comidas. Un sistema visual de violeta, rojo, azul y negro, con degradados y efectos radiales.</p>
+
+  <div class="sub">Afiche y placas</div>
+  <div class="car" data-car>
+    <div class="track">
+      <figure class="slide"><img src="assets/rb-afiche.jpg" alt="Afiche de Ritmo Blanco, frente"></figure>
+      <figure class="slide"><img src="assets/rb-afiche-2.jpg" alt="Programación del festival Ritmo Blanco"></figure>
+      <figure class="slide"><img src="assets/rb-stream.jpg" alt="Placa de transmisión de Ritmo Blanco"></figure>
+      <figure class="slide"><img src="assets/rb-teaser-1.jpg" alt="Teaser vertical de Ritmo Blanco"></figure>
+      <figure class="slide"><img src="assets/rb-teaser-2.jpg" alt="Teaser vertical de Ritmo Blanco, segunda escena"></figure>
+      <figure class="slide"><img src="assets/rb-video.jpg" alt="Video de música en vivo de Ritmo Blanco"></figure>
+    </div>
+    <div class="car-nav"><span class="count" data-count></span><div><button data-prev aria-label="Anterior"><span>←</span></button> <button data-next aria-label="Siguiente"><span>→</span></button></div></div>
+  </div>
+
+  <div class="sub">Exhibición y producción</div>
+  <div class="car" data-car>
+    <div class="track">
+      <figure class="slide"><img src="assets/rb-paneles.jpg" alt="Paneles de exhibición de Ritmo Blanco"></figure>
+      <figure class="slide"><img src="assets/rb-stand.jpg" alt="Stand de Ritmo Blanco con piezas"></figure>
+      <figure class="slide"><img src="assets/rb-stand-1.jpg" alt="Stand de Ritmo Blanco, vista general"></figure>
+      <figure class="slide"><img src="assets/rb-caja.jpg" alt="Caja de exhibición con kit de auriculares y merch"></figure>
+    </div>
+    <div class="car-nav"><span class="count" data-count></span><div><button data-prev aria-label="Anterior"><span>←</span></button> <button data-next aria-label="Siguiente"><span>→</span></button></div></div>
+  </div>
+</article>
+
+<!-- AFLORA -->
+<article class="project sec-aflora" id="aflora">
+  <header>
+    <h2>Aflora</h2>
+    <div class="facts">
+      <b>Tipo</b><span>App oficial del Jardín Botánico Carlos Thays</span>
+      <b>Año</b><span>2026</span>
+      <b>Equipo</b><span>4 integrantes, reparto equitativo</span>
+      <b>Mi rol</b><span>Prototipado y presentación oral</span>
+    </div>
+  </header>
+  <p class="desc">Aflora ayuda a los visitantes a identificar plantas con el escáner, armar recorridos según su tiempo e intereses, y participar en actividades que dan estampillas coleccionables. Prototipo navegable con onboarding, mapa, búsqueda, juego y perfil.</p>
+
+  <div class="sub">Prototipo · 21 pantallas</div>
+  <div class="car" data-car>
+    <div class="track">
+      <figure class="slide phone"><img src="assets/aflora-01.jpg" alt="Inicio: splash de Aflora"></figure>
+      <figure class="slide phone"><img src="assets/aflora-02.jpg" alt="Selección de idioma"></figure>
+      <figure class="slide phone"><img src="assets/aflora-03.jpg" alt="Selección de dificultad"></figure>
+      <figure class="slide phone"><img src="assets/aflora-04.jpg" alt="Inicio con novedades y destacados"></figure>
+      <figure class="slide phone"><img src="assets/aflora-05.jpg" alt="Mapa del jardín"></figure>
+      <figure class="slide phone"><img src="assets/aflora-06.jpg" alt="Búsqueda por categorías"></figure>
+      <figure class="slide phone"><img src="assets/aflora-07.jpg" alt="Filtro de recorridos"></figure>
+      <figure class="slide phone"><img src="assets/aflora-08.jpg" alt="Escáner de plantas"></figure>
+      <figure class="slide phone"><img src="assets/aflora-09.jpg" alt="Flor encontrada con ficha"></figure>
+      <figure class="slide phone"><img src="assets/aflora-10.jpg" alt="Ficha de especie"></figure>
+      <figure class="slide phone"><img src="assets/aflora-11.jpg" alt="Ficha de Salvia"></figure>
+      <figure class="slide phone"><img src="assets/aflora-12.jpg" alt="Bingo Botánico"></figure>
+      <figure class="slide phone"><img src="assets/aflora-13.jpg" alt="Actividad completada"></figure>
+      <figure class="slide phone"><img src="assets/aflora-14.jpg" alt="Actividades: observar, resolver y explorar"></figure>
+      <figure class="slide phone"><img src="assets/aflora-15.jpg" alt="Estampilla monarca obtenida"></figure>
+      <figure class="slide phone"><img src="assets/aflora-16.jpg" alt="Álbum de estampillas"></figure>
+      <figure class="slide phone"><img src="assets/aflora-17.jpg" alt="Perfil y colección"></figure>
+      <figure class="slide phone"><img src="assets/aflora-18.jpg" alt="Iniciativas del jardín"></figure>
+      <figure class="slide phone"><img src="assets/aflora-19.jpg" alt="Detalle de taller"></figure>
+      <figure class="slide phone"><img src="assets/aflora-20.jpg" alt="Calendario con recordatorios"></figure>
+      <figure class="slide phone"><img src="assets/aflora-21.jpg" alt="Mapa con puntos de interés"></figure>
+    </div>
+    <div class="car-nav"><span class="count" data-count></span><div><button data-prev aria-label="Anterior"><span>←</span></button> <button data-next aria-label="Siguiente"><span>→</span></button></div></div>
+  </div>
+
+  <div class="sub">Presentación</div>
+  <div class="row two">
+    <figure><img src="assets/aflora-video-1.jpg" alt="Presentación de Aflora, frame 1"><figcaption>Presentación del proyecto · 5 min</figcaption></figure>
+    <figure><img src="assets/aflora-video-2.jpg" alt="Presentación de Aflora, frame 2"><figcaption>Recorrido de la app</figcaption></figure>
+  </div>
+</article>
+
+<!-- PURA ENERGÍA -->
+<article class="project sec-pura" id="pura-energia">
+  <header>
+    <h2>Pura<br><span style="color:var(--pink)">Energía</span></h2>
+    <div class="facts">
+      <b>Tipo</b><span>TP1 · Diseño de packaging (DG3)</span>
+      <b>Año</b><span>2026</span>
+      <b>Trabajo</b><span>Individual</span>
+      <b>Tags</b><span>Packaging · Identidad de producto</span>
+    </div>
+  </header>
+  <p class="desc">Packaging para una línea de granola en tres sabores: maní, chocolate y nueces con semillas. Cada variante tiene su color dentro de un sistema común, con tipografía gruesa y redondeada y el sello de exceso en azúcares.</p>
+
+  <div class="sub">Packaging</div>
+  <div class="car" data-car>
+    <div class="track">
+      <figure class="slide light"><img src="assets/pe-packaging.jpg" alt="Packaging de Pura Energía, cara frontal"></figure>
+      <figure class="slide light"><img src="assets/pe-packaging-2.jpg" alt="Packaging de Pura Energía, pieza 2"></figure>
+      <figure class="slide light"><img src="assets/pe-packaging-3.jpg" alt="Packaging de Pura Energía, pieza 3"></figure>
+      <figure class="slide light"><img src="assets/pe-afiche.jpg" alt="Afiche con la línea completa de Pura Energía"></figure>
+    </div>
+    <div class="car-nav"><span class="count" data-count></span><div><button data-prev aria-label="Anterior"><span>←</span></button> <button data-next aria-label="Siguiente"><span>→</span></button></div></div>
+  </div>
+</article>
+
+<!-- CÚSPIDES -->
+<article class="project sec-cusp" id="cuspides">
+  <header>
+    <h2>Cúspides</h2>
+    <div class="facts">
+      <b>Tipo</b><span>Sitio web · escalada y astrofotografía</span>
+      <b>Año</b><span>2026</span>
+      <b>Trabajo</b><span>Individual</span>
+      <b>Tags</b><span>Web · Identidad · Editorial</span>
+    </div>
+  </header>
+  <p class="desc">Sitio para un programa patagónico que combina escalada nocturna con astrofotografía: cursos de 2 a 6 semanas, acompañantes y una galería de imágenes con datos de cámara y locaciones.</p>
+  <a class="cusp-link" href="https://melinaronzoni8.github.io/C-SPIDES-ESCALADAS-Y-ASTRONOM-A/" target="_blank" rel="noopener">Ver el sitio en vivo →</a>
+</article>
+
+<section class="about" id="sobre-mi">
+  <div><h2>Sobre<br>mí</h2></div>
+  <div>
+    <p>Diseño desde la estructura: primero el concepto, después el sistema y por último la pieza. Me interesa que cada proyecto funcione en varios formatos, del afiche a la app.</p>
+    <p>Busco mi primera experiencia laboral en diseño gráfico: identidad, packaging, UX/UI o comunicación de eventos.</p>
+    <div class="skills">
+      <span>Illustrator</span><span>Photoshop</span><span>InDesign</span><span>Figma</span><span>Identidad visual</span><span>Packaging</span><span>UX/UI</span><span>Tipografía</span><span>Editorial</span><span>Prototipado</span>
+    </div>
+  </div>
+</section>
+
+<footer class="contact" id="contacto">
+  <h2>Trabajemos<br>juntos.</h2>
+  <h2><a href="mailto:mronzoni.dg@gmail.com">mronzoni.dg@gmail.com</a></h2>
+  <div class="small">
+    <span>Buenos Aires, Argentina</span>
+    <span>Mel · Diseño Gráfico · 2026</span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('[data-car]').forEach(function (car) {
+    var track = car.querySelector('.track');
+    var count = car.querySelector('[data-count]');
+    var slides = track.children.length;
+    function step() { var s = track.children[0]; return s.getBoundingClientRect().width + 22; }
+    function update() {
+      var idx = Math.round(track.scrollLeft / step()) + 1;
+      if (count) count.textContent = Math.min(idx, slides) + ' / ' + slides;
+    }
+    car.querySelector('[data-prev]').addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+    car.querySelector('[data-next]').addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+    track.addEventListener('scroll', update, { passive: true });
+    update();
+  });
+</script>
+
+</body>
+</html>
